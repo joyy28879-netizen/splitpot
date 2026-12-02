@@ -36,3 +36,15 @@
 
 - **Realm Unit Tests:** 9/9 passing under Gno `v1.8.0` (`gno test -v .`), including `banker.NewReadonlyBanker()` balance proofs and `uassert.AbortsWithMessage` failure-mode assertions.
 - **Web Client:** Pure HTML/CSS/JS with zero build steps; verified with `node --check web/app.js`.
+
+---
+
+## Verified Live Onyx Testnet Deployment (`onyx-1`)
+
+- **Live Deployment Link**: `https://onyx.testnets.gno.land/r/nym-questhall001/splitpot`
+- **Pot #1 Detail Link**: `https://onyx.testnets.gno.land/r/nym-questhall001/splitpot:pot/1`
+- **Vault Address**: `g1qamllk0nh66luwe4fe6w30vxh9sx93nfav9qg2` (`15 GNOT` live escrowed split across 3 recipients: 50% / 30% / 20%)
+- **On-Chain Transaction Hashes**:
+  - Deploy (`height 1573304`): `BJXu73LviiD9/zncUO9RE8uM0snr8Ebwy9yIEwKqxUo=`
+  - `CreatePotCSV #1` (`10 GNOT`, `height 1573325`): `DP8YAL4LrobTYStEqfJe6vvyWT+PqQQOL6Ml5kt9x7Q=`
+  - `Deposit #1` (`+5 GNOT`, `height 1573327`): `6Fox/N/VzJlQkqOh8cu8w5AVNUESrXbPA4Z+5Ymt/Tk=`

@@ -91,3 +91,18 @@ python3 -m http.server 8080
 
 - **Local Sandbox Mode**: Works immediately with zero wallet setup. Click **Run 3-Way 100 GNOT Demo** to create a 3-way split, fund 100 GNOT, inspect exact allocations, and withdraw as Alice.
 - **Onyx Testnet (`onyx-1`) Live Mode**: Queries `GetBoardJSON()` via ABCI `vm/qeval` (`ResponseBase.Data`) and `Render()` via `vm/qrender`, and broadcasts live transactions through **Adena Wallet** (or copyable `gnokey` CLI commands).
+
+---
+
+## Live Onyx Testnet Deployment Proof (`onyx-1`)
+
+- **Live `gnoweb` URL**: https://onyx.testnets.gno.land/r/nym-questhall001/splitpot
+- **Live Pot #1 Detail**: https://onyx.testnets.gno.land/r/nym-questhall001/splitpot:pot/1
+- **Realm Package Path**: `gno.land/r/nym-questhall001/splitpot`
+- **Realm Vault Address**: `g1qamllk0nh66luwe4fe6w30vxh9sx93nfav9qg2`
+- **Deployer Address**: `g1t0w4nju8z0lpcxqxvclcd69va589qa5c5cnxz0` (`@nym-questhall001`)
+- **Live On-Chain State**: `1 Open Pot` | `15 GNOT` total volume across 3 recipients (`7.5 GNOT` / `4.5 GNOT` / `3 GNOT` — 50% / 30% / 20%)
+- **Verified Transactions (`onyx-1`)**:
+  - Deploy `splitpot` (height `1573304`): `BJXu73LviiD9/zncUO9RE8uM0snr8Ebwy9yIEwKqxUo=`
+  - `CreatePotCSV` #1 (`10 GNOT`, height `1573325`): `DP8YAL4LrobTYStEqfJe6vvyWT+PqQQOL6Ml5kt9x7Q=`
+  - `Deposit` #1 (`+5 GNOT`, height `1573327`): `6Fox/N/VzJlQkqOh8cu8w5AVNUESrXbPA4Z+5Ymt/Tk=`
