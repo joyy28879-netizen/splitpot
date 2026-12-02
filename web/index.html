@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitPot — On-Chain Group Prize & Expense Splitter on Gno.land</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SP</div>
+        <div>
+          <h1>SplitPot</h1>
+          <p class="subtitle">Deterministic Basis-Point Vault &amp; Pull Splitter on Gno.land</p>
+        </div>
+      </div>
+
+      <div class="mode-controls">
+        <div class="segmented" role="tablist" aria-label="Execution Mode">
+          <button id="btnModeSandbox" class="seg-btn active" role="tab" aria-selected="true">Local Sandbox</button>
+          <button id="btnModeOnyx" class="seg-btn" role="tab" aria-selected="false">Onyx Testnet (onyx-1)</button>
+        </div>
+        <button id="btnConnectWallet" class="btn btn-secondary">Connect Adena</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="network-bar">
+    <div class="container network-inner">
+      <div class="network-status">
+        <span id="statusDot" class="status-dot sandbox"></span>
+        <span id="statusText">Sandbox Mode — Zero-setup local simulator mirroring exact Gno realm math</span>
+      </div>
+      <div class="network-tools">
+        <div id="sandboxActorWrap" class="actor-switcher">
+          <label for="sandboxActor">Active Wallet:</label>
+          <select id="sandboxActor"></select>
+        </div>
+        <div id="onyxConfigWrap" class="onyx-config hidden">
+          <input id="rpcInput" type="text" value="https://rpc.onyx.gno.land" aria-label="Onyx RPC URL" />
+          <input id="realmInput" type="text" value="gno.land/r/nym-questhall001/splitpot" aria-label="Realm Package Path" />
+          <button id="btnSyncOnyx" class="btn btn-small btn-primary">Sync Chain</button>
+        </div>
+        <button id="btnDemoFlow" class="btn btn-small btn-accent" title="Creates a 3-way prize split and deposits 100 GNOT">
+          Run 3-Way 100 GNOT Demo
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-layout">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Protocol Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Protocol Volume</span>
+        <strong id="kpiVolume" class="kpi-value mono">0 GNOT</strong>
+        <span id="kpiVolumeUgnot" class="kpi-sub mono">0 ugnot</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Vault Unclaimed</span>
+        <strong id="kpiUnclaimed" class="kpi-value mono accent-green">0 GNOT</strong>
+        <span id="kpiUnclaimedUgnot" class="kpi-sub mono">0 ugnot held safely</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Withdrawn</span>
+        <strong id="kpiWithdrawn" class="kpi-value mono">0 GNOT</strong>
+        <span id="kpiDeposits" class="kpi-sub">0 deposits settled</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Split Pots</span>
+        <strong id="kpiPots" class="kpi-value mono">0</strong>
+        <span id="kpiOpenPots" class="kpi-sub">0 open / 0 closed</span>
+      </article>
+    </section>
+
+    <!-- Pull-Withdrawal Banner -->
+    <section class="vault-card" aria-label="Your Pull-Withdrawal Ledger">
+      <div class="vault-info">
+        <div class="vault-badge">PULL-OVER-PUSH LEDGER</div>
+        <h2 id="activeWalletLabel" class="mono">Wallet</h2>
+        <p class="muted">
+          Funds from every pot accumulate into one unified claimable balance. Withdraw atomically in a single Checks-Effects-Interactions transaction — even after a pot is closed.
+        </p>
+      </div>
+      <div class="vault-metrics">
+        <div class="vault-stat">
+          <span class="kpi-label">Claimable Now</span>
+          <strong id="myClaimable" class="mono big-num">0 GNOT</strong>
+          <span id="myClaimableUgnot" class="mono kpi-sub">0 ugnot</span>
+        </div>
+        <div class="vault-stat">
+          <span class="kpi-label">Lifetime Claimed</span>
+          <strong id="myWithdrawn" class="mono">0 GNOT</strong>
+          <span id="myWalletCoins" class="mono kpi-sub">Wallet: —</span>
+        </div>
+        <div class="vault-actions">
+          <button id="btnWithdraw" class="btn btn-primary btn-lg" disabled>Withdraw Claimable</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left: Create Pot Builder -->
+      <aside class="panel create-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Create SplitPot</h2>
+            <p class="muted small">1–10 unique recipients · shares must sum to 10,000 bps (100.00%)</p>
+          </div>
+          <div class="preset-btns">
+            <button type="button" id="btnPreset3Way" class="chip">3-Way Even</button>
+            <button type="button" id="btnPreset503020" class="chip">50/30/20</button>
+          </div>
+        </div>
+
+        <form id="createPotForm" class="form-stack">
+          <div class="field">
+            <label for="potName">Pot Name</label>
+            <input id="potName" type="text" maxlength="80" placeholder="e.g. Tavern Hackathon Prize Pool" required />
+          </div>
+
+          <div class="field">
+            <label for="potDesc">Description</label>
+            <textarea id="potDesc" rows="2" maxlength="360" placeholder="What is this pot splitting? (prizes, revenue share, team expenses)"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field grow">
+              <label for="initialDeposit">Optional Initial Deposit</label>
+              <input id="initialDeposit" type="number" step="any" min="0" placeholder="0 (or e.g. 100)" />
+            </div>
+            <div class="field unit-field">
+              <label for="initialUnit">Unit</label>
+              <select id="initialUnit">
+                <option value="gnot">GNOT</option>
+                <option value="ugnot">ugnot</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="recipients-section">
+            <div class="recipients-header">
+              <label>Recipients &amp; Basis Points</label>
+              <span id="bpsCounter" class="bps-pill valid mono">10000 / 10000 bps</span>
+            </div>
+
+            <div id="previewSplitBar" class="split-bar" aria-label="Split proportion preview"></div>
+
+            <div id="recipientRows" class="recipient-rows"></div>
+
+            <div class="recipient-footer">
+              <button type="button" id="btnAddRecipient" class="btn btn-small btn-secondary">+ Add Recipient</button>
+              <button type="button" id="btnEqualizeBps" class="btn btn-small btn-ghost">Distribute Evenly</button>
+            </div>
+            <p class="hint">
+              Dust rule: if an odd <code>ugnot</code> deposit leaves an integer remainder, it is deterministically credited to Recipient #1 so zero <code>ugnot</code> is lost.
+            </p>
+          </div>
+
+          <button type="submit" id="btnCreatePot" class="btn btn-primary btn-block">Create SplitPot</button>
+        </form>
+
+        <!-- Recipient Balances Overview -->
+        <div class="subpanel">
+          <h3>Global Claimable Ledger</h3>
+          <div id="globalBalancesList" class="balances-list"></div>
+        </div>
+      </aside>
+
+      <!-- Right: Pots Board + Render Inspector + Activity -->
+      <section class="board-column">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Split Pots</h2>
+              <p class="muted small">Deposit into any open pot or inspect exact per-recipient allocations</p>
+            </div>
+            <div class="filter-group" role="group" aria-label="Filter Pots">
+              <button class="chip active" data-filter="all">All</button>
+              <button class="chip" data-filter="open">Open</button>
+              <button class="chip" data-filter="closed">Closed</button>
+            </div>
+          </div>
+
+          <div id="potsList" class="pots-list"></div>
+        </div>
+
+        <!-- On-Chain Render & CLI Inspector -->
+        <div class="panel inspector-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Realm Render &amp; CLI Inspector</h2>
+              <p class="muted small">Inspect live <code>vm/qrender</code> output and ready-to-broadcast <code>gnokey</code> commands</p>
+            </div>
+            <div class="inspector-tabs">
+              <button class="chip active" data-render-path="">Render("")</button>
+              <button class="chip" data-render-path="help">Render("help")</button>
+              <button class="chip" id="btnCopyCli">Copy CLI</button>
+            </div>
+          </div>
+          <pre id="renderOutput" class="code-box"></pre>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Event Ledger</h2>
+              <p class="muted small">Deterministic state transitions &amp; dust accounting trail</p>
+            </div>
+            <button id="btnResetSandbox" class="btn btn-small btn-ghost">Reset Sandbox</button>
+          </div>
+          <ul id="activityLog" class="activity-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>SplitPot</strong> — Built for Gnome Tavern Hackathon | Gno.land</span>
+      <span class="mono">Realm: gno.land/r/nym-questhall001/splitpot · Chain: onyx-1</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
